@@ -139,7 +139,8 @@ body { margin:0; background:#F1EADA; }
       <h3>Disclaimer and waiver</h3>
       <p>These classes are for educational and entertainment purposes only. They are not medical care or healing treatment, and they do not replace a doctor, therapist, or other professional. I make no claims or promises about health or results. Check with your doctor before you start.</p>
       <p><a class="btn" href="https://form.jotform.com/261394985682171" target="_blank" rel="noopener">Sign the digital waiver</a></p>
-      <p class="small">Use the same email you entered above. It opens in a new tab, so come back here when you finish.</p>
+      <p class="small">Use the same email you entered above. <strong>After you sign:</strong> come back to this form, check the box below, and continue to PayPal. This device remembers your name, phone, and email for one hour while you sign.</p>
+      <p id="welcome-back" role="status" hidden><strong>Welcome back. Your details are filled in.</strong> If you signed the waiver, check the box below and continue to PayPal.</p>
       <label class="check"><input type="checkbox" name="waiver" value="yes" required> <span>I have read the disclaimer and signed the digital waiver. Payment opens only after your waiver arrives.</span></label>
     </div>
     <p class="small">I use your details only to run your class. They are shared with PayPal for your payment and Zoom for your class link. Payments are final, with no refunds or make-up classes.</p>
@@ -154,11 +155,29 @@ body { margin:0; background:#F1EADA; }
     try {
       const r = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
       const d = await r.json();
-      if (r.ok && d.url) { location.href = d.url; return; }
+      if (r.ok && d.url) { try { localStorage.removeItem('rm-join-details'); } catch {} location.href = d.url; return; }
       s.textContent = (d.error || 'Something went wrong.') + (r.status === 400 ? '' : ' If this keeps happening, email simplemindsimplemovement@gmail.com.');
     } catch { s.textContent = 'That did not go through. Please try again, or email simplemindsimplemovement@gmail.com.'; }
     b.disabled = false;
   });
+  // Keep the three details on this device for an hour, so the form is still filled in after signing the waiver.
+  (() => {
+    const f = document.getElementById('rm-form'), KEY = 'rm-join-details', fields = ['name', 'phone', 'email'];
+    const box = n => f.elements.namedItem(n);
+    const save = () => { try {
+      const d = Object.fromEntries(fields.map(n => [n, box(n).value.trim()]));
+      if (fields.some(n => d[n])) localStorage.setItem(KEY, JSON.stringify({ ...d, until: Date.now() + 3600000 }));
+    } catch {} };
+    const link = f.querySelector('.waiver a');
+    link.addEventListener('click', save); link.addEventListener('auxclick', save);
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (!d) return;
+      if (!(d.until > Date.now())) { localStorage.removeItem(KEY); return; }
+      for (const n of fields) if (!box(n).value && typeof d[n] === 'string') box(n).value = d[n];
+      document.getElementById('welcome-back').hidden = false;
+    } catch {}
+  })();
   addEventListener('pageshow', () => { const f = document.getElementById('rm-form'); f.querySelector('button').disabled = false; f.querySelector('.status').textContent = ''; });
   </script>
 </div></section>
