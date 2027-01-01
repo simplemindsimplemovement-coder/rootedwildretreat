@@ -28,7 +28,8 @@ a { color:#87491F; overflow-wrap:anywhere; }
   for (let i = 0; i < 8; i++) {
     try {
       const r = await fetch('/api/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
-      const { state } = await r.json();
+      const { state, reason } = await r.json();
+      if (reason) status.textContent = 'Test page note: ' + reason; // never sent on the live site
       if (state === 'enrolled') { status.textContent = 'Your payment is confirmed. Zoom is emailing your personal class link now.'; return; }
       if (state !== 'unpaid') return; // Zoom allows few tries a day per student, so leave other failures to PayPal's notice and the daily check
     } catch {}
