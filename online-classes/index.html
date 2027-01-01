@@ -131,7 +131,7 @@ body { margin:0; background:#F1EADA; }
 <section id="rm-join"><div class="wrap">
   <h2>Join the class</h2>
   <p class="price">$80 per month</p>
-  <p><strong>About $4.62 per class.</strong> Each class is 30 minutes, 4 days a week. That averages about 17 classes a month.</p>
+  <p><strong>About $4.62 per class. Cheaper than a fancy coffee!</strong> Each class is 30 minutes, 4 days a week. That averages about 17 classes a month.</p>
   <p>All live classes, Monday to Thursday. Renews automatically each month until you cancel.</p>
   <ol class="steps">
     <li><h3>Register once</h3><p>Fill in the form below and sign the waiver.</p></li>
@@ -205,6 +205,7 @@ body { margin:0; background:#F1EADA; }
     <button class="btn" type="button" id="share-native" hidden>Share</button>
     <button class="btn" type="button" id="share-copy">Copy link</button>
     <a class="btn plain" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Facebook</a>
+    <a class="btn plain" id="share-instagram" target="_blank" rel="noopener" href="https://www.instagram.com/">Instagram</a>
     <a class="btn plain" id="share-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/">TikTok</a>
     <a class="btn plain" href="mailto:?subject=Live%20morning%20movement%20class&amp;body=I%20thought%20you%20might%20like%20this%20live%2030-minute%20morning%20class%20on%20Zoom%3A%20https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Email</a>
   </div>
@@ -217,13 +218,13 @@ body { margin:0; background:#F1EADA; }
       native.hidden = false;
       native.addEventListener('click', () => navigator.share({ title: 'Rooted Movement: live morning training', text: 'Live 30-minute morning movement class on Zoom', url }).catch(() => {}));
     }
-    // TikTok has no web share link, so copy the class link first (before the new tab takes focus), then open TikTok.
-    document.getElementById('share-tiktok').addEventListener('click', () => {
+    // Instagram and TikTok have no web share link, so copy the class link first (before the new tab takes focus), then open the site.
+    for (const [id, app] of [['share-instagram', 'Instagram'], ['share-tiktok', 'TikTok']]) document.getElementById(id).addEventListener('click', () => {
       const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0';
       document.body.append(t); t.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch {}
       t.remove();
-      say(ok ? 'Link copied. In TikTok, paste it into your bio or a message.' : 'Copy this link for TikTok: ' + url);
+      say(ok ? `Link copied. In ${app}, paste it into your bio or a message.` : `Copy this link for ${app}: ${url}`);
     });
     document.getElementById('share-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(url); say('Link copied. Paste it anywhere you like.'); }
