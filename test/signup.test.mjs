@@ -54,3 +54,7 @@ test('clients call the right addresses', async () => {
   const p = paypalClient({ PAYPAL_ENV: 'sandbox' }, f); assert.equal(await p.verify(new Headers(), {}), false);
   assert.ok(seen.at(-1).includes('api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature'));
 });
+test('errors give the reason without the email address', async () => {
+  const f = async u => u.includes('oauth') ? Response.json({ access_token: 't' }) : Response.json({ code: 429, message: 'Too many for a@b.co today' }, { status: 429 });
+  await assert.rejects(zoomClient({ ZOOM_MEETING_ID: '1' }, f).add({}), { message: 'Zoom registration failed (429) 429 Too many for [email] today' });
+});
