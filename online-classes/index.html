@@ -204,8 +204,7 @@ body { margin:0; background:#F1EADA; }
     <button class="btn" type="button" id="share-native" hidden>Share</button>
     <button class="btn" type="button" id="share-copy">Copy link</button>
     <a class="btn plain" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Facebook</a>
-    <a class="btn plain" target="_blank" rel="noopener" href="https://wa.me/?text=Live%2030-minute%20morning%20movement%20class%20on%20Zoom%3A%20https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">WhatsApp</a>
-    <a class="btn plain" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Live%2030-minute%20morning%20movement%20class%20on%20Zoom&amp;url=https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">X</a>
+    <a class="btn plain" id="share-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/">TikTok</a>
     <a class="btn plain" href="mailto:?subject=Live%20morning%20movement%20class&amp;body=I%20thought%20you%20might%20like%20this%20live%2030-minute%20morning%20class%20on%20Zoom%3A%20https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Email</a>
   </div>
   <p class="small" id="share-status" role="status" style="margin-top:14px; min-height:1.6em;"></p>
@@ -217,6 +216,14 @@ body { margin:0; background:#F1EADA; }
       native.hidden = false;
       native.addEventListener('click', () => navigator.share({ title: 'Rooted Movement: live morning training', text: 'Live 30-minute morning movement class on Zoom', url }).catch(() => {}));
     }
+    // TikTok has no web share link, so copy the class link first (before the new tab takes focus), then open TikTok.
+    document.getElementById('share-tiktok').addEventListener('click', () => {
+      const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      t.remove();
+      say(ok ? 'Link copied. In TikTok, paste it into your bio or a message.' : 'Copy this link for TikTok: ' + url);
+    });
     document.getElementById('share-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(url); say('Link copied. Paste it anywhere you like.'); }
       catch { say('Copy this link: ' + url); }
