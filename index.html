@@ -183,6 +183,7 @@
     .rings{width:220px; height:220px; right:-70px;}
   }
 </style>
+<script>if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) location.replace('/community/' + location.hash);</script>
 </head>
 <body>
 

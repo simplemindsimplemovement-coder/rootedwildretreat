@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student community | Rooted Wild Reset</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:#F1EADA; color:#152019; font:400 17px/1.6 'Work Sans',system-ui,sans-serif; }
+nav { background:#152019; } nav div, .wrap { max-width:760px; margin:auto; padding:14px 24px; }
+nav a { color:#F1EADA; margin-right:24px; }
+header { background:#1F2E23; color:#F1EADA; padding:36px 0; }
+h1, h2 { font-family:Fraunces,Georgia,serif; font-weight:500; line-height:1.15; margin:0; }
+h1 { font-size:clamp(2rem,6vw,3rem); } h2 { font-size:1.6rem; margin-bottom:8px; }
+header p { margin:12px 0 0; color:#D5D2C3; }
+main a { color:#87491F; }
+main { padding:32px 0 64px; }
+form { display:grid; gap:16px; } .narrow { max-width:420px; }
+label { display:grid; gap:6px; font-weight:600; }
+input, textarea { width:100%; font:inherit; font-weight:400; color:inherit; background:#fff; border:1px solid #7d8a72; border-radius:10px; padding:12px 14px; }
+textarea { resize:vertical; }
+.btn { justify-self:start; border:0; background:#A65E2E; color:#fff; font:inherit; font-weight:600; padding:13px 22px; border-radius:10px; cursor:pointer; }
+.btn:hover { background:#87491F; } .btn:disabled { opacity:.6; } .btn.small { padding:8px 16px; }
+.link { background:none; border:0; padding:4px 0; margin-right:18px; font:inherit; font-size:.95rem; color:#87491F; text-decoration:underline; cursor:pointer; }
+:focus-visible { outline:3px solid #A65E2E; outline-offset:3px; }
+nav :focus-visible { outline-color:#F1EADA; }
+.status { margin:0; min-height:1.6em; } .muted, time { color:#4C5738; }
+.top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:20px; } .top p { margin:0; }
+.post { background:#fff; border:1px solid rgba(31,46,35,.16); border-radius:14px; padding:22px; margin-top:18px; }
+.who { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin:0; } time { font-size:.9rem; }
+.tag { background:#4C5738; color:#fff; font-size:.8rem; font-weight:600; padding:1px 9px; border-radius:99px; }
+.text { margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.replies .entry { border-top:1px solid rgba(31,46,35,.16); margin-top:12px; padding:12px 0 0 18px; }
+.reply { margin-top:16px; gap:10px; } .reply .status:empty { display:none; }
+</style>
+</head>
+<body>
+<nav><div><a href="/">Home</a><a href="/online-classes/">Online classes</a></div></nav>
+<header><div class="wrap"><h1>Student community</h1><p>A private space for Rooted Movement students to share, ask, and encourage each other.</p></div></header>
+<main><div class="wrap">
+  <p id="loading">Loading...</p>
+  <noscript>Please turn on JavaScript to log in.</noscript>
+  <section id="login" class="narrow" hidden>
+    <h2>Log in</h2>
+    <form id="login-form">
+      <label>Email <input id="email" type="email" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Log in</button>
+      <p class="status" id="login-status" role="status"></p>
+    </form>
+    <button class="link" id="to-forgot" type="button">Forgot your password?</button>
+    <p class="muted">Accounts are by invitation for current students. <a href="/online-classes/">Join a class</a> to get yours.</p>
+  </section>
+  <section id="setup" class="narrow" hidden>
+    <h2>Set up your login</h2>
+    <form id="setup-form">
+      <label>Name other students will see <input id="display-name" autocomplete="name" maxlength="60" required></label>
+      <label>Choose a password (at least 10 characters) <input id="new-password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <button class="btn" type="submit">Save and enter</button>
+      <p class="status" id="setup-status" role="status"></p>
+    </form>
+  </section>
+  <section id="forgot" class="narrow" hidden>
+    <h2>Reset your password</h2>
+    <form id="forgot-form">
+      <label>Email <input id="forgot-email" type="email" autocomplete="username" required></label>
+      <button class="btn" type="submit">Email me a reset link</button>
+      <p class="status" id="forgot-status" role="status"></p>
+    </form>
+    <button class="link" id="to-login" type="button">Back to log in</button>
+  </section>
+  <section id="board" hidden>
+    <div class="top"><p id="me"></p><div><button class="link" id="refresh" type="button">Refresh</button><button class="link" id="logout" type="button">Log out</button></div></div>
+    <form id="post-form">
+      <label>Share something or ask a question <textarea id="new-post" rows="4" maxlength="4000" required></textarea></label>
+      <button class="btn" type="submit">Post</button>
+      <p class="status" id="board-status" role="status"></p>
+    </form>
+    <div id="posts"></div>
+  </section>
+</div></main>
+<script type="module" src="/community/app.js"></script>
+</body>
+</html>
