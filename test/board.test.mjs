@@ -11,12 +11,13 @@ const call = async (store, user, method = 'GET', body, inviteOnly = true) => {
   const r = await handle(new Request('https://x/api', { method, ...(body && { body: JSON.stringify(body) }) }), { user, inviteOnly, store });
   return { status: r.status, d: await r.json() };
 };
-test('visitors and unconfirmed accounts get nothing', async () => {
+test('visitors get nothing; a valid login without a confirmed date gets in', async () => {
   const s = mem(); await call(s, ann, 'POST', { title: 'T', text: 'secret' });
-  for (const u of [null, { ...bo, confirmedAt: undefined }]) for (const m of ['GET', 'POST', 'DELETE']) {
-    const r = await call(s, u, m, m === 'GET' ? undefined : { text: 'x' });
-    assert.equal(r.status, u ? 403 : 401); assert.ok(!JSON.stringify(r.d).includes('secret'));
+  for (const m of ['GET', 'POST', 'DELETE']) {
+    const r = await call(s, null, m, m === 'GET' ? undefined : { text: 'x' });
+    assert.equal(r.status, 401); assert.ok(!JSON.stringify(r.d).includes('secret'));
   }
+  assert.equal((await call(s, { ...t, confirmedAt: undefined })).d.me.teacher, true);
 });
 test('closed while open signup is on', async () => assert.equal((await call(mem(), ann, 'GET', undefined, false)).status, 503));
 test('post, reply, and no private details returned', async () => {
