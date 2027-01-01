@@ -16,7 +16,8 @@ function onSubmit(form, status, fn) {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const b = form.querySelector('button[type=submit]'); b.disabled = true; status.textContent = 'One moment...';
-    try { status.textContent = (await fn()) || ''; } catch (err) { status.textContent = err.message; }
+    try { const out = await fn(); if (out || status.textContent === 'One moment...') status.textContent = out || ''; } // keep a message fn already showed
+    catch (err) { status.textContent = err.message; }
     b.disabled = false;
   });
 }
@@ -37,10 +38,10 @@ function entry(p, ids) {
   }
   return box;
 }
-async function load() {
+async function load(justSignedIn) {
   let d;
   try { d = await api('GET'); }
-  catch (e) { if (e.status === 401) { show('login'); say('login-status', 'Please log in.'); return; } show('board'); say('board-status', e.message); return; }
+  catch (e) { if (e.status === 401) { show('login'); say('login-status', justSignedIn === true ? 'Your password was accepted, but the community could not open. Please tell your teacher.' : 'Please log in.'); return; } show('board'); say('board-status', e.message); return; }
   show('board'); say('me', `Signed in as ${d.me.name}`); say('board-status', '');
   $('posts').replaceChildren(...d.posts.map(p => {
     const art = make('article', 'post');
@@ -59,7 +60,7 @@ async function load() {
 onSubmit($('login-form'), $('login-status'), async () => { 
   try { await login($('email').value.trim(), $('password').value); }
   catch (e) { throw new Error(e.status === 404 ? 'Student login is not open yet. Please check back soon.' : 'That email and password did not match.'); }
-  $('password').value = ''; await load();
+  $('password').value = ''; await load(true);
 });
 onSubmit($('setup-form'), $('setup-status'), async () => {
   const pw = $('new-password').value, name = $('display-name').value.trim();
@@ -69,7 +70,7 @@ onSubmit($('setup-form'), $('setup-status'), async () => {
   // The library does not set the session cookie after an invite, so log in explicitly.
   await login(user.email, pw);
   await updateUser({ data: { full_name: name } });
-  $('new-password').value = ''; await load();
+  $('new-password').value = ''; await load(true);
 });
 onSubmit($('forgot-form'), $('forgot-status'), async () => {
   try { await requestPasswordRecovery($('forgot-email').value.trim()); }

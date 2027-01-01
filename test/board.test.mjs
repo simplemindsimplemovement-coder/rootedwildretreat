@@ -15,7 +15,7 @@ test('visitors and unconfirmed accounts get nothing', async () => {
   const s = mem(); await call(s, ann, 'POST', { text: 'secret' });
   for (const u of [null, { ...bo, confirmedAt: undefined }]) for (const m of ['GET', 'POST', 'DELETE']) {
     const r = await call(s, u, m, m === 'GET' ? undefined : { text: 'x' });
-    assert.equal(r.status, 401); assert.ok(!JSON.stringify(r.d).includes('secret'));
+    assert.equal(r.status, u ? 403 : 401); assert.ok(!JSON.stringify(r.d).includes('secret'));
   }
 });
 test('closed while open signup is on', async () => assert.equal((await call(mem(), ann, 'GET', undefined, false)).status, 503));
