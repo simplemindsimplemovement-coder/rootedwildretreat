@@ -38,14 +38,46 @@ function entry(p, ids) {
   }
   return box;
 }
-async function load(justSignedIn) {
+function video(v, teacher) {
+  const box = make('article', 'post video'), f = make('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}?rel=0`;
+  f.title = v.title; f.loading = 'lazy'; f.allowFullscreen = true;
+  f.allow = 'encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  box.append(make('h3', '', v.title), f);
+  if (teacher) {
+    const d = make('button', 'link', 'Remove video'); d.type = 'button';
+    d.onclick = async () => {
+      if (!confirm('Remove this video from the page? It stays on YouTube.')) return;
+      try { await api('DELETE', { video: v.id }); await load(); } catch (e) { say('video-status', e.message); }
+    };
+    box.append(d);
+  }
+  return box;
+}
+let shown = '';
+function showVideos({ videos, me }) {
+  $('videos').hidden = !me.teacher && !videos.length; $('video-form').hidden = !me.teacher;
+  const now = JSON.stringify([videos, me.teacher]);
+  if (now === shown) return; // leave a playing video alone when only the posts changed
+  shown = now;
+  $('video-list').replaceChildren(...videos.map(v => video(v, me.teacher)));
+  if (!videos.length) $('video-list').append(make('p', 'muted', 'No videos yet.'));
+}
+async function load(justSignedIn, openId) {
   let d;
   try { d = await api('GET'); }
   catch (e) { if (e.status === 401) { show('login'); say('login-status', justSignedIn === true ? 'Your password was accepted, but the community could not open. Please tell your teacher.' : 'Please log in.'); return; } show('board'); say('board-status', e.message); return; }
   show('board'); say('me', `Signed in as ${d.me.name}`); say('board-status', '');
-  $('posts').replaceChildren(...d.posts.map(p => {
-    const art = make('article', 'post');
-    art.append(entry(p, { postId: p.id }));
+  showVideos(d);
+  const open = new Set([...$('posts').querySelectorAll('details[open]')].map(n => n.dataset.id)); // keep open topics open
+  const last = p => p.replies.at(-1)?.at || p.at;
+  const topics = d.posts.sort((a, b) => last(b).localeCompare(last(a)));
+  $('posts').replaceChildren(...topics.map(p => {
+    const art = make('details', 'post'), sum = make('summary'), n = p.replies.length;
+    art.dataset.id = p.id; art.open = open.has(p.id) || p.id === openId;
+    sum.append(make('span', 'topic', p.title || p.text.slice(0, 80)),
+      make('span', 'meta', `${p.name} · ${n === 1 ? '1 reply' : `${n} replies`} · ${when(last(p))}`));
+    art.append(sum, entry(p, { postId: p.id }));
     const rs = make('div', 'replies');
     p.replies.forEach(r => rs.append(entry(r, { postId: p.id, replyId: r.id })));
     const f = make('form', 'reply'), ta = make('textarea'), s = make('p', 'status'), b = make('button', 'btn small', 'Reply');
@@ -55,7 +87,7 @@ async function load(justSignedIn) {
     art.append(rs, f);
     return art;
   }));
-  if (!d.posts.length) $('posts').append(make('p', 'muted', 'No posts yet. Say hello and start the first conversation.'));
+  if (!d.posts.length) $('posts').append(make('p', 'muted', 'No topics yet. Say hello and start the first conversation.'));
 }
 onSubmit($('login-form'), $('login-status'), async () => { 
   try { await login($('email').value.trim(), $('password').value); }
@@ -77,11 +109,15 @@ onSubmit($('forgot-form'), $('forgot-status'), async () => {
   catch (e) { if (e.status === 429) throw new Error('An email was sent recently. Check your inbox, or try again in 15 minutes.'); }
   return 'If that email belongs to a student, a reset link is on its way.';
 });
-onSubmit($('post-form'), $('board-status'), async () => { await api('POST', { text: $('new-post').value }); $('new-post').value = ''; await load(); });
+onSubmit($('post-form'), $('board-status'), async () => { const { id } = await api('POST', { title: $('new-title').value, text: $('new-post').value }); $('post-form').reset(); $('new-topic').open = false; await load(false, id); });
+onSubmit($('video-form'), $('video-status'), async () => {
+  await api('POST', { video: { title: $('video-title').value, link: $('video-link').value } });
+  $('video-form').reset(); await load(); return 'Your video was added.';
+});
 $('to-forgot').onclick = () => show('forgot');
 $('to-login').onclick = () => show('login');
-$('refresh').onclick = load;
-$('logout').onclick = async () => { try { await logout(); } catch {} $('posts').replaceChildren(); show('login'); };
+$('refresh').onclick = () => load();
+$('logout').onclick = async () => { try { await logout(); } catch {} $('posts').replaceChildren(); $('video-list').replaceChildren(); shown = ''; show('login'); };
 
 try {
   const r = await handleAuthCallback();

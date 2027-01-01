@@ -34,6 +34,11 @@ nav :focus-visible { outline-color:#F1EADA; }
 .tag { background:#4C5738; color:#fff; font-size:.8rem; font-weight:600; padding:1px 9px; border-radius:99px; }
 .text { margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
 .replies .entry { border-top:1px solid rgba(31,46,35,.16); margin-top:12px; padding:12px 0 0 18px; }
+summary { cursor:pointer; } .topic { font-weight:600; font-size:1.1rem; overflow-wrap:anywhere; } .meta { display:block; font-size:.92rem; color:#4C5738; }
+details[open] > summary { margin-bottom:16px; }
+#videos { margin-bottom:40px; } #video-list h3 { font:600 1.1rem/1.4 'Work Sans',system-ui,sans-serif; margin:0 0 10px; overflow-wrap:anywhere; }
+.video iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:10px; background:#152019; }
+.video .link { margin-top:10px; }
 .reply { margin-top:16px; gap:10px; } .reply .status:empty { display:none; }
 </style>
 </head>
@@ -74,11 +79,26 @@ nav :focus-visible { outline-color:#F1EADA; }
   </section>
   <section id="board" hidden>
     <div class="top"><p id="me"></p><div><button class="link" id="refresh" type="button">Refresh</button><button class="link" id="logout" type="button">Log out</button></div></div>
-    <form id="post-form">
-      <label>Share something or ask a question <textarea id="new-post" rows="4" maxlength="4000" required></textarea></label>
-      <button class="btn" type="submit">Post</button>
-      <p class="status" id="board-status" role="status"></p>
-    </form>
+    <section id="videos" aria-labelledby="videos-title" hidden>
+      <h2 id="videos-title">Class videos</h2>
+      <form id="video-form" class="post" hidden>
+        <label>Video title <input id="video-title" maxlength="120" autocomplete="off" required></label>
+        <label>YouTube link <input id="video-link" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://youtu.be/..." required></label>
+        <button class="btn" type="submit">Add video</button>
+        <p class="status" id="video-status" role="status"></p>
+      </form>
+      <div id="video-list"></div>
+    </section>
+    <h2>General forum</h2>
+    <p class="muted">Ask questions, share your practice, and encourage each other. Click a topic to read and reply.</p>
+    <details id="new-topic" class="post"><summary><span class="topic">Start a new topic</span></summary>
+      <form id="post-form">
+        <label>Title <input id="new-title" maxlength="120" autocomplete="off" required></label>
+        <label>Your message <textarea id="new-post" rows="4" maxlength="4000" required></textarea></label>
+        <button class="btn" type="submit">Post topic</button>
+      </form>
+    </details>
+    <p class="status" id="board-status" role="status"></p>
     <div id="posts"></div>
   </section>
 </div></main>
