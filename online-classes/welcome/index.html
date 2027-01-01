@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thank you | Rooted Wild Reset</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body { margin:0; background:#F1EADA; color:#152019; font:400 18px/1.6 'Work Sans',system-ui,sans-serif; }
+main { max-width:640px; margin:auto; padding:64px 24px; }
+h1 { font:500 clamp(2rem,6vw,3rem)/1.15 Fraunces,Georgia,serif; margin:0 0 20px; }
+a { color:#87491F; overflow-wrap:anywhere; }
+</style>
+</head>
+<body><main>
+<h1>Thank you for joining</h1>
+<p id="status" role="status">Once PayPal confirms your payment, Zoom will email your personal class link. This usually takes a few minutes.</p>
+<p>We train Monday to Thursday, 5:30 to 6:00 a.m. Mountain Time. Please join a few minutes early, since we begin right on time.</p>
+<p>No email within an hour? Check your spam folder, then write to <a href="mailto:simplemindsimplemovement@gmail.com">simplemindsimplemovement@gmail.com</a>.</p>
+<p><a href="/online-classes/">Back to online classes</a></p>
+</main>
+<script>
+(async () => {
+  const id = new URLSearchParams(location.search).get('subscription_id');
+  if (!id) return;
+  const status = document.getElementById('status');
+  for (let i = 0; i < 8; i++) {
+    try {
+      const r = await fetch('/api/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const { state, reason } = await r.json();
+      if (reason) status.textContent = 'Test page note: ' + reason; // never sent on the live site
+      if (state === 'enrolled') { status.textContent = 'Your payment is confirmed. Zoom is emailing your personal class link now.'; return; }
+      if (state !== 'unpaid') return; // Zoom allows few tries a day per student, so leave other failures to PayPal's notice and the daily check
+    } catch {}
+    await new Promise(done => setTimeout(done, 8000));
+  }
+})();
+</script>
+</body>
+</html>
