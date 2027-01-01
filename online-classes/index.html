@@ -58,6 +58,10 @@ body { margin:0; background:#F1EADA; }
 .rm .ask label { display:grid; gap:6px; font-weight:600; }
 .rm .ask input, .rm .ask textarea { width:100%; font:inherit; font-weight:400; color:var(--text); background:var(--surface); border:1px solid #7d8a72; border-radius:10px; padding:12px 14px; }
 .rm .ask textarea { resize:vertical; }
+.rm .ask .waiver { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px; }
+.rm .ask .waiver .btn { color:var(--on); }
+.rm .ask .check { grid-template-columns:auto 1fr; gap:12px; align-items:start; }
+.rm .ask .check input { width:22px; height:22px; margin:3px 0 0; accent-color:var(--accent); }
 .rm .ask .status { margin:0; min-height:1.6em; }
 .rm button.btn { border:0; font:inherit; font-weight:600; cursor:pointer; }
 .rm button.btn:disabled { opacity:.6; cursor:default; }
@@ -119,7 +123,7 @@ body { margin:0; background:#F1EADA; }
   <p class="price">$80 per month</p>
   <p>All live classes, Monday to Thursday. Renews automatically each month until you cancel.</p>
   <ol class="steps">
-    <li><h3>Register once</h3><p>Fill in the form below.</p></li>
+    <li><h3>Register once</h3><p>Fill in the form below and sign the waiver.</p></li>
     <li><h3>Pay with PayPal</h3><p>You go straight to PayPal to start your monthly plan.</p></li>
     <li><h3>Get your Zoom link by email</h3><p>After your payment goes through, Zoom emails your personal link. Use the same link for every class, and keep it to yourself.</p></li>
   </ol>
@@ -128,6 +132,13 @@ body { margin:0; background:#F1EADA; }
     <label>Full name <input type="text" name="name" autocomplete="name" maxlength="100" required></label>
     <label>Phone <input type="tel" name="phone" autocomplete="tel" maxlength="30" required></label>
     <label>Email (your Zoom link goes here) <input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+    <div class="waiver" id="waiver">
+      <h3>Disclaimer and waiver</h3>
+      <p>These classes are for educational and entertainment purposes only. They do not replace medical, psychological, or other professional health care, advice, or treatment. Check with your doctor before you start.</p>
+      <p><a class="btn" href="https://form.jotform.com/261394985682171" target="_blank" rel="noopener">Sign the digital waiver</a></p>
+      <p class="small">Use the same email you entered above. It opens in a new tab, so come back here when you finish.</p>
+      <label class="check"><input type="checkbox" name="waiver" value="yes" required> <span>I have read the disclaimer and signed the digital waiver. Payment opens only after your waiver arrives.</span></label>
+    </div>
     <p class="small">I use your details only to run your class. They are shared with PayPal for your payment and Zoom for your class link. Payments are final, with no refunds or make-up classes.</p>
     <div><button class="btn" type="submit">Continue to PayPal: $80 per month</button></div>
     <p class="status" role="status"></p>
@@ -153,7 +164,7 @@ body { margin:0; background:#F1EADA; }
   <h2>Before your first class</h2>
   <details open><summary>Can I ask questions during class?</summary><p>We begin on time and train straight through, so there are no questions once class has started. Send yours before or after class with the <a href="#rm-question">question form</a>.</p></details>
   <details><summary>What time is that where I live?</summary><p>5:30 a.m. Mountain is 4:30 a.m. Pacific, 6:30 a.m. Central and 7:30 a.m. Eastern. Most of Arizona does not change its clocks, so class there is at 4:30 a.m. during daylight saving time.</p></details>
-  <details><summary>Is it safe for me?</summary><p>Check with your doctor first if you have an injury, a health condition, balance problems, or are pregnant. Work at your own pace, and stop if you feel pain, dizziness or shortness of breath.</p></details>
+  <details><summary>Is it safe for me?</summary><p>These classes are for educational and entertainment purposes only and do not replace medical care. Check with your doctor first if you have an injury, a health condition, balance problems, or are pregnant. Work at your own pace, and stop if you feel pain, dizziness or shortness of breath.</p></details>
   <details open><summary>What is the refund and cancellation policy?</summary><p>You can cancel anytime in your PayPal account under automatic payments, or by emailing me. Your link keeps working until the month you paid for ends. Payments are final: there are no refunds or partial refunds, and no make-up classes for sessions you miss.</p></details>
 </div></section>
 <section id="rm-question"><div class="wrap">
