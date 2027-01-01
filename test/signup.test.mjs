@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { join, webhook, sweep, readPerson } from '../lib/signup.mjs';
+import { join, enrol, webhook, sweep, readPerson } from '../lib/signup.mjs';
 import { paypalClient, zoomClient } from '../lib/services.mjs';
 const ID = 'I-ABC123DEF456', DAY = 864e5, me = { name: 'Sample Q Student', phone: '(719) 555-0100', email: 'Student@Example.com' };
 function rig() {
@@ -40,6 +40,11 @@ test('renewed students stay; missed and abandoned sign-ups are handled', async (
   const r = rig(); await join(me, r.d); paid(r); assert.equal((await sweep(r.d)).enrolled, 1);
   assert.equal((await sweep(r.d, Date.now() + 32 * DAY)).removed, 0);
   const q = rig(); await join(me, q.d); assert.equal((await sweep(q.d, Date.now() + 8 * DAY)).cleared, 1); assert.equal(q.m.size, 0);
+});
+test('the thank-you page check needs a real payment and never doubles up with the notice', async () => {
+  const r = rig(); await join(me, r.d); assert.equal(await enrol(ID, r.d), 'unpaid'); assert.equal(await enrol('', r.d), 'ignored'); assert.deepEqual(r.log, []);
+  paid(r); assert.equal(await enrol(ID, r.d), 'enrolled'); assert.equal(await webhook(ev, r.d), 'enrolled');
+  assert.deepEqual(r.log, ['add student@example.com', 'approve']);
 });
 test('clients call the right addresses', async () => {
   const seen = []; const f = async (u, o) => { seen.push(`${o.method} ${u.split('?')[0]} ${o.body || ''}`); return new Response(JSON.stringify({ access_token: 't', registrant_id: 'r', verification_status: 'FAILURE' })); };

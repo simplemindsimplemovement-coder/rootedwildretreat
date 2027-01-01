@@ -15,9 +15,26 @@ a { color:#87491F; overflow-wrap:anywhere; }
 </head>
 <body><main>
 <h1>Thank you for joining</h1>
-<p>Once PayPal confirms your payment, Zoom will email your personal class link. This usually takes a few minutes.</p>
+<p id="status" role="status">Once PayPal confirms your payment, Zoom will email your personal class link. This usually takes a few minutes.</p>
 <p>We train Monday to Thursday, 5:30 to 6:00 a.m. Mountain Time. Please join a few minutes early, since we begin right on time.</p>
 <p>No email within an hour? Check your spam folder, then write to <a href="mailto:simplemindsimplemovement@gmail.com">simplemindsimplemovement@gmail.com</a>.</p>
 <p><a href="/online-classes/">Back to online classes</a></p>
-</main></body>
+</main>
+<script>
+(async () => {
+  const id = new URLSearchParams(location.search).get('subscription_id');
+  if (!id) return;
+  const status = document.getElementById('status');
+  for (let i = 0; i < 8; i++) {
+    try {
+      const r = await fetch('/api/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const { state } = await r.json();
+      if (state === 'enrolled') { status.textContent = 'Your payment is confirmed. Zoom is emailing your personal class link now.'; return; }
+      if (state !== 'unpaid' && state !== 'retry') return;
+    } catch {}
+    await new Promise(done => setTimeout(done, 8000));
+  }
+})();
+</script>
+</body>
 </html>
