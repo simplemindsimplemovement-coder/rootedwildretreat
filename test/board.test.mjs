@@ -53,3 +53,8 @@ test('only real YouTube links are accepted', async () => {
   for (const l of ['', 'hello', `https://evil.com/watch?v=${id}`, `https://youtube.com.evil.com/watch?v=${id}`, 'https://youtu.be/"><script>', 'javascript:alert(1)', 'https://studio.youtube.com/video/' + id]) assert.equal(youtubeId(l), null, l);
   for (const video of [{ title: '', link: 'youtu.be/' + id }, { title: 'x', link: 5 }, null, 'x']) assert.equal((await call(mem(), t, 'POST', { video })).status, 400);
 });
+test('the teacher is known by role or exact email, nobody else', async () => {
+  const is = async u => (await call(mem(), { id: 'z', name: 'z', ...u })).d.me.teacher;
+  assert.equal(await is({ email: 'SimpleMindSimpleMovement@gmail.com' }), true);
+  for (const email of [undefined, '', 'simplemindsimplemovement@gmail.com.evil.com', 'xsimplemindsimplemovement@gmail.com']) assert.equal(await is({ email }), false);
+});
