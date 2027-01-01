@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://rootedwildreset.netlify.app/online-classes/">
 <meta property="og:title" content="Rooted Movement: live morning training">
 <meta property="og:description" content="Live 30-minute foundation training on Zoom, Monday to Thursday, 5:30 a.m. Mountain Time. $80 per month.">
-<meta property="og:image" content="https://rootedwildreset.netlify.app/online-classes/share.png">
+<meta property="og:image" content="https://rootedwildreset.netlify.app/online-classes/share-facebook.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rooted Movement online: live 30-minute class on Zoom, Monday to Thursday, 5:30 a.m. Mountain Time">
@@ -21,7 +21,7 @@ body { margin:0; background:#F1EADA; }
 .bar { background:#152019; color:#D5D2C3; font:400 15px/1.6 'Work Sans',system-ui,sans-serif; }
 .bar div { max-width:1040px; margin:auto; padding:14px 24px; }
 .bar p { margin:8px 0; max-width:75ch; }
-.bar a { color:#F1EADA; }
+.bar a { color:#F1EADA; overflow-wrap:anywhere; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
@@ -73,6 +73,9 @@ body { margin:0; background:#F1EADA; }
 .rm button.btn { border:0; font:inherit; font-weight:600; cursor:pointer; }
 .rm button.btn:disabled { opacity:.6; cursor:default; }
 .rm [hidden] { display:none; }
+.rm dialog { width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:0; border-radius:16px; padding:22px; background:var(--bg); color:var(--text); }
+.rm dialog::backdrop { background:rgba(21,32,25,.7); }
+.rm dialog img { display:block; height:auto; border-radius:10px; width:auto; max-width:100%; max-height:42dvh; margin:12px auto 16px; }
 .rm details { border-bottom:1px solid var(--line); padding:16px 0; }
 .rm summary { cursor:pointer; font-weight:600; }
 .rm details p { margin:10px 0 0; color:var(--text-2); }
@@ -200,36 +203,74 @@ body { margin:0; background:#F1EADA; }
 </div></section>
 <section id="share"><div class="wrap">
   <h2>Share this class</h2>
-  <p>Know someone who would enjoy it? Send them this page.</p>
+  <p>Know someone who would enjoy it? Send them this page, or choose a picture to share.</p>
   <div class="row">
     <button class="btn" type="button" id="share-native" hidden>Share</button>
     <button class="btn" type="button" id="share-copy">Copy link</button>
-    <a class="btn plain" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Facebook</a>
-    <a class="btn plain" id="share-instagram" target="_blank" rel="noopener" href="https://www.instagram.com/">Instagram</a>
-    <a class="btn plain" id="share-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/">TikTok</a>
-    <a class="btn plain" href="mailto:?subject=Live%20morning%20movement%20class&amp;body=I%20thought%20you%20might%20like%20this%20live%2030-minute%20morning%20class%20on%20Zoom%3A%20https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Email</a>
+    <button class="btn plain" type="button" data-app="facebook">Facebook</button>
+    <button class="btn plain" type="button" data-app="instagram">Instagram</button>
+    <button class="btn plain" type="button" data-app="tiktok">TikTok</button>
+    <button class="btn plain" type="button" data-app="email">Email</button>
   </div>
   <p class="small" id="share-status" role="status" style="margin-top:14px; min-height:1.6em;"></p>
+  <dialog id="share-box" aria-labelledby="share-title">
+    <h3 id="share-title"></h3>
+    <a id="share-open" href="https://rootedwildreset.netlify.app/online-classes/" target="_blank" rel="noopener"><img id="share-img" alt="Rooted Movement online: start your day with simple, effective movement. Live 30-minute class on Zoom, Monday to Thursday, 5:30 a.m. Mountain Time."></a>
+    <p id="share-how"></p>
+    <div class="row">
+      <a class="btn" id="share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frootedwildreset.netlify.app%2Fonline-classes%2F">Post on Facebook</a>
+      <button class="btn" type="button" id="share-rich">Copy clickable picture</button>
+      <button class="btn" type="button" id="share-file">Share picture</button>
+      <a class="btn plain" id="share-save" download>Save picture</a>
+      <button class="btn plain" type="button" id="share-link">Copy link</button>
+      <button class="btn plain" type="button" id="share-close">Close</button>
+    </div>
+    <p class="small" id="share-note" role="status"></p>
+  </dialog>
   <script>
   (() => {
-    const url = 'https://rootedwildreset.netlify.app/online-classes/', say = t => { document.getElementById('share-status').textContent = t; };
-    const native = document.getElementById('share-native');
+    const url = 'https://rootedwildreset.netlify.app/online-classes/', $ = id => document.getElementById(id), box = $('share-box');
+    const apps = {
+      facebook: ['Facebook', 'Facebook shows this picture with the link. Anyone who clicks it goes to the class page.', ['share-fb']],
+      instagram: ['Instagram', 'Post this picture. People scan the code to open the class page. Instagram pictures cannot be clicked, so add the link to your bio too.', ['share-file', 'share-save', 'share-link']],
+      tiktok: ['TikTok', 'Post this picture. People scan the code to open the class page. TikTok pictures cannot be clicked, so add the link to your bio too.', ['share-file', 'share-save', 'share-link']],
+      email: ['Email', 'Copy the picture, then paste it into a new email. Anyone who clicks it goes to the class page.', ['share-rich', 'share-save', 'share-link']]
+    };
+    const actions = ['share-fb', 'share-rich', 'share-file', 'share-save', 'share-link'];
+    const copy = async (out) => {
+      try { await navigator.clipboard.writeText(url); $(out).textContent = 'Link copied. Paste it anywhere you like.'; }
+      catch { $(out).textContent = 'Copy this link: ' + url; }
+    };
+    let file = null, current = '';
+    document.querySelectorAll('#share [data-app]').forEach(b => b.addEventListener('click', async () => {
+      const app = current = b.dataset.app, [name, how, show] = apps[app], src = new URL(`share-${app}.png`, location.href).href;
+      $('share-title').textContent = name; $('share-how').textContent = how; $('share-note').textContent = '';
+      $('share-img').src = src; $('share-save').href = src; $('share-save').download = `rooted-movement-${app}.png`;
+      file = null;
+      for (const id of actions) $(id).hidden = !show.includes(id) || id === 'share-file';
+      box.showModal();
+      if (!show.includes('share-file') || !navigator.canShare) return;
+      try { // ready the picture first: phones only allow sharing straight after a tap
+        const f = new File([await (await fetch(src)).blob()], `rooted-movement-${app}.png`, { type: 'image/png' });
+        if (current === app && navigator.canShare({ files: [f] })) { file = f; $('share-file').hidden = false; }
+      } catch {}
+    }));
+    $('share-file').addEventListener('click', () => { if (file) navigator.share({ files: [file] }).catch(() => {}); });
+    $('share-rich').addEventListener('click', async () => {
+      const html = `<a href="${url}"><img src="${url}share-email.png" alt="Rooted Movement online: live 30-minute class on Zoom. Click to register." width="600" style="max-width:100%;height:auto;border:0"></a><p><a href="${url}">Register for the live class</a></p>`;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([url], { type: 'text/plain' }) })]);
+        $('share-note').textContent = 'Copied. Paste it into your email.';
+      } catch { $('share-note').textContent = 'That did not copy. Use Save picture, and add this link: ' + url; }
+    });
+    $('share-link').addEventListener('click', () => copy('share-note'));
+    $('share-copy').addEventListener('click', () => copy('share-status'));
+    $('share-close').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
     if (navigator.share) {
-      native.hidden = false;
-      native.addEventListener('click', () => navigator.share({ title: 'Rooted Movement: live morning training', text: 'Live 30-minute morning movement class on Zoom', url }).catch(() => {}));
+      $('share-native').hidden = false;
+      $('share-native').addEventListener('click', () => navigator.share({ title: 'Rooted Movement: live morning training', text: 'Live 30-minute morning movement class on Zoom', url }).catch(() => {}));
     }
-    // Instagram and TikTok have no web share link, so copy the class link first (before the new tab takes focus), then open the site.
-    for (const [id, app] of [['share-instagram', 'Instagram'], ['share-tiktok', 'TikTok']]) document.getElementById(id).addEventListener('click', () => {
-      const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0';
-      document.body.append(t); t.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch {}
-      t.remove();
-      say(ok ? `Link copied. In ${app}, paste it into your bio or a message.` : `Copy this link for ${app}: ${url}`);
-    });
-    document.getElementById('share-copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); say('Link copied. Paste it anywhere you like.'); }
-      catch { say('Copy this link: ' + url); }
-    });
   })();
   </script>
 </div></section>
